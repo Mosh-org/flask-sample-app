@@ -39,5 +39,6 @@ def test_hello_route(base_url):
 
 
 def test_that_always_fails(base_url):
+    """Test that deliberately fails."""
     assert False
 
