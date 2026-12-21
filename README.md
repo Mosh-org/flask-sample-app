@@ -46,14 +46,14 @@ To get the Flask app up and running on your local machine, follow these steps:
    python run.py
    ```
 
-   The app will be available at [http://localhost:5000](http://localhost:5000).
+   The app will be available at [http://localhost:5001](http://localhost:5001) (override with the `PORT` environment variable).
 
 5. **Run Tests:**
 
    To run the unit tests, execute the following command:
 
    ```bash
-   python -m unittest discover tests
+   python -m pytest --cov=app
    ```
 
    This command will discover and run all tests in the `tests` directory.

@@ -1,27 +1,74 @@
-# app/routes.py
+"""HTTP routes for the items API."""
 
-from app import app
-from flask import request
+from __future__ import annotations
 
-items = []
+from typing import Any, TypedDict
 
-@app.route('/')
-def hello():
+from flask import Blueprint, current_app, request
+from flask.typing import ResponseReturnValue
+
+bp = Blueprint("main", __name__)
+
+
+class Item(TypedDict, total=False):
+    """An item stored by the API; arbitrary JSON fields are accepted."""
+
+    name: str
+
+
+def _items() -> list[Any]:
+    """Return the per-app item store.
+
+    Returns:
+        The mutable list of stored items.
+    """
+    items: list[Any] = current_app.extensions["items"]
+    return items
+
+
+@bp.route("/")
+def hello() -> str:
+    """Return a greeting.
+
+    Returns:
+        The greeting text.
+    """
     return "Hello, Flask!"
 
-@app.route('/items', methods=['GET'])
-def get_items():
-    return {'items': items}
 
-@app.route('/items/<int:item_id>', methods=['GET'])
-def get_item(item_id):
+@bp.route("/items", methods=["GET"])
+def get_items() -> ResponseReturnValue:
+    """List all items.
+
+    Returns:
+        JSON object with an ``items`` list.
+    """
+    return {"items": _items()}
+
+
+@bp.route("/items/<int:item_id>", methods=["GET"])
+def get_item(item_id: int) -> ResponseReturnValue:
+    """Fetch one item by index.
+
+    Args:
+        item_id: Zero-based index of the item.
+
+    Returns:
+        The item, or a 404 error payload when the index is out of range.
+    """
+    items = _items()
     if item_id < len(items):
-        return {'item': items[item_id]}
-    else:
-        return {'error': 'Item not found'}, 404
+        return {"item": items[item_id]}
+    return {"error": "Item not found"}, 404
 
-@app.route('/items', methods=['POST'])
-def add_item():
-    item = request.get_json()
-    items.append(item)
-    return {'message': 'Item added successfully'}, 201
+
+@bp.route("/items", methods=["POST"])
+def add_item() -> ResponseReturnValue:
+    """Append the JSON request body to the item list.
+
+    Returns:
+        A confirmation message with status 201.
+    """
+    item: Item = request.get_json()
+    _items().append(item)
+    return {"message": "Item added successfully"}, 201

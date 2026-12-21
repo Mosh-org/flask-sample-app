@@ -1,8 +1,15 @@
-# run.py
-import os
+"""Run the Flask development server."""
 
-from app import app
+from __future__ import annotations
 
-if __name__ == '__main__':
-    port = int(os.environ.get("PORT", 5001)) # Default to 5000 if PORT env var is not set
-    app.run(host='0.0.0.0', port=port)
+from app import Config, create_app
+
+
+def main() -> None:
+    """Start the development server on the configured port."""
+    config = Config.from_env()
+    create_app(config).run(host="0.0.0.0", port=config.port)  # noqa: S104
+
+
+if __name__ == "__main__":
+    main()
