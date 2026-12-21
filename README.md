@@ -1,91 +1,100 @@
-# Flask Sample App with Tests
+# Flask Sample App
 
-This is a simple Flask web application with unit tests. The application provides a basic REST API for managing a list of items. It serves as a starting point for learning how to create a Flask application and write tests for it.
+A small Flask application exposing a REST API for an in-memory list of items. It is fully type-annotated (checked with `mypy --strict`) and tested with pytest using the Flask test client.
 
 ## Project Structure
 
-The project is organized as follows:
-
-- `app/`: Contains the Flask application and routes.
-- `tests/`: Houses unit tests for the application.
-- `run.py`: A script to run the Flask application.
+- `app/`: Flask application (`__init__.py`) and routes (`routes.py`).
+- `tests/`: pytest suite (`conftest.py` fixtures, `test_app.py`, `test_routes.py`).
+- `run.py`: starts the development server.
+- `compile_all.py`: byte-compiles all project Python files to check for syntax errors.
+- `requirements.txt` / `requirements-dev.txt`: runtime and development dependencies.
 
 ## Getting Started
 
-To get the Flask app up and running on your local machine, follow these steps:
+```bash
+git clone <repository_url>
+cd flask-sample-app
+python -m venv venv
+source venv/bin/activate  # On Windows, use venv\Scripts\activate
+pip install -r requirements-dev.txt   # use requirements.txt for runtime only
+python run.py
+```
 
-1. **Clone the Repository:**
+The app listens on [http://localhost:5001](http://localhost:5001). Set the `PORT` environment variable to change the port.
 
-   ```bash
-   git clone <repository_url>
-   cd flask_sample_app
-   ```
+## API
 
-2. **Set Up a Virtual Environment:**
+Items are stored in memory and are lost when the server restarts.
 
-   It's recommended to create a virtual environment to isolate project dependencies.
+### `GET /`
 
-   ```bash
-   python -m venv venv
-   source venv/bin/activate  # On Windows, use venv\Scripts\activate
-   ```
+Returns a greeting.
 
-3. **Install Dependencies:**
+- **Response:** `200`, `text/html`, body `Hello, Flask!`
 
-   Install the necessary dependencies using `pip`:
+```bash
+curl http://localhost:5001/
+```
 
-   ```bash
-   pip install -r requirements.txt
-   ```
+### `GET /items`
 
-4. **Run the Application:**
+Returns all items.
 
-   Start the Flask application:
+- **Response:** `200`, `{"items": [...]}`
 
-   ```bash
-   python run.py
-   ```
+```bash
+curl http://localhost:5001/items
+```
 
-   The app will be available at [http://localhost:5000](http://localhost:5000).
+### `GET /items/<item_id>`
 
-5. **Run Tests:**
+Returns the item at position `item_id` in the list.
 
-   To run the unit tests, execute the following command:
+- **Response:** `200`, `{"item": {...}}`
+- **Not found:** `404`, `{"error": "Item not found"}` when `item_id` is beyond the end of the list. Negative ids (`/items/-1`) do not match the `<int:item_id>` route and also return Flask's standard `404`.
 
-   ```bash
-   python -m unittest discover tests
-   ```
+```bash
+curl http://localhost:5001/items/0
+```
 
-   This command will discover and run all tests in the `tests` directory.
+### `POST /items`
 
-## Application Routes
+Appends the JSON body to the list.
 
-The application provides the following routes:
+- **Request:** a JSON body with `Content-Type: application/json`
+- **Response:** `201`, `{"message": "Item added successfully"}`
+- **Non-JSON body:** Flask rejects the request with `415 Unsupported Media Type`.
 
-- `GET /`: Returns a simple greeting message.
-- `GET /items`: Returns a list of items.
-- `GET /items/{item_id}`: Returns the details of a specific item.
-- `POST /items`: Adds a new item to the list.
+```bash
+curl -X POST http://localhost:5001/items \
+  -H "Content-Type: application/json" \
+  -d '{"name": "item1"}'
+```
+
+Unknown routes return `404`; unsupported methods on known routes (e.g. `DELETE /items`) return `405`.
+
+### Known quirks
+
+These are current behavior and are documented rather than changed:
+
+- The `POST /items` body is **not validated**: any JSON value (including `{}`) is stored as-is.
+- `/items/<id>` is a **list index**, not a stable identifier: ids shift only by appending, and there is no item `id` field.
 
 ## Testing
 
-Unit tests are provided in the `tests` directory. They cover the basic functionality of the application, including route handling and response validation. You can use these tests as a reference to write your own tests or to verify the correctness of the application.
+```bash
+pytest                # run the suite
+pytest --cov=app      # with coverage
+mypy --strict app tests run.py compile_all.py
+```
+
+An autouse fixture in `tests/conftest.py` clears the module-level `items` list around every test, so tests are order-independent.
 
 ## License
 
 This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
 
-## Contribute
-
-Feel free to contribute to this project by opening issues or submitting pull requests. We welcome any improvements, bug fixes, or additional features.
-
 ## Author
 
 - Pan Luo
-
-## Acknowledgments
-
-- This project was created as a sample Flask application for educational purposes.
-- Special thanks to the Flask community for providing a fantastic web framework.
-
-Enjoy experimenting with the Flask sample app! If you have any questions or need further assistance, please don't hesitate to reach out.
