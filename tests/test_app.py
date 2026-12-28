@@ -1,7 +1,7 @@
 # tests/test_app.py
 
 import unittest
-from app import app
+from app import app, __version__
 
 class TestAppRoutes(unittest.TestCase):
     def setUp(self):
@@ -27,6 +27,11 @@ class TestAppRoutes(unittest.TestCase):
         response = self.app.get('/items/1')
         self.assertEqual(response.status_code, 404)
         self.assertEqual(response.get_json(), {'error': 'Item not found'})
+
+    def test_version_route(self):
+        response = self.app.get('/version')
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.get_json(), {'version': __version__})
 
 if __name__ == '__main__':
     unittest.main()

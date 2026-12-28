@@ -25,4 +25,6 @@ app.logger.info(
     platform.node(), platform.system(), log_file,
 )
 
+__version__ = "1.0.0"
+
 from app import routes
