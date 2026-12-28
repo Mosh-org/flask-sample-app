@@ -1,13 +1,7 @@
 """Pre-existing routes must behave as they did before this milestone."""
 import requests
 
-from conftest import BASE_URL, TIMEOUT, list_items, show
-
-
-def add_item(payload):
-    response = show(requests.post(f"{BASE_URL}/items", json=payload, timeout=TIMEOUT))
-    assert response.status_code == 201
-    assert response.json() == {"message": "Item added successfully"}
+from conftest import BASE_URL, TIMEOUT, add_item, list_items, show
 
 
 class TestHello:

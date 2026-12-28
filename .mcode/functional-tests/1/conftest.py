@@ -31,6 +31,12 @@ def list_items():
     return response.json()["items"]
 
 
+def add_item(payload):
+    response = show(requests.post(f"{BASE_URL}/items", json=payload, timeout=TIMEOUT))
+    assert response.status_code == 201
+    assert response.json() == {"message": "Item added successfully"}
+
+
 @pytest.fixture(scope="session", autouse=True)
 def server_is_up():
     # Probe the root route so that a broken /health shows up as a test failure.

@@ -1,7 +1,7 @@
 """GET /health: liveness endpoint added by this milestone."""
 import requests
 
-from conftest import BASE_URL, TIMEOUT, list_items, show
+from conftest import BASE_URL, TIMEOUT, add_item, list_items, show
 
 
 def assert_healthy(response):
@@ -25,8 +25,7 @@ class TestHealth:
         )))
 
     def test_health_leaves_items_untouched(self, item_name):
-        created = requests.post(f"{BASE_URL}/items", json={"name": item_name}, timeout=TIMEOUT)
-        assert created.status_code == 201
+        add_item({"name": item_name})
         before = list_items()
 
         for _ in range(3):
