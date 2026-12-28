@@ -1,6 +1,6 @@
 # app/routes.py
 
-from app import app
+from app import app, __version__
 from flask import request
 
 items = []
@@ -8,6 +8,10 @@ items = []
 @app.route('/')
 def hello():
     return "Hello, Flask!"
+
+@app.route('/version', methods=['GET'])
+def get_version():
+    return {'version': __version__}
 
 @app.route('/items', methods=['GET'])
 def get_items():
